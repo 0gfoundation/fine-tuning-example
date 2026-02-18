@@ -4,7 +4,7 @@ Fine-tune LLMs on the [0G decentralized compute network](https://docs.0g.ai/deve
 
 ## What is this?
 
-Instead of fine-tuning a model on your own GPU (or paying a centralized cloud like AWS), [0G](https://docs.0g.ai/) lets you send your dataset to a **decentralized network of GPU providers**. These providers run your training inside a **TEE (Trusted Execution Environment)** — a hardware-level secure enclave that ensures your data and model stay private, even from the provider themselves. The network is up to [90% cheaper](https://docs.0g.ai/developer-hub/building-on-0g/compute-network/overview) than traditional cloud providers.
+Instead of fine-tuning a model on your own GPU (or paying a centralized cloud like AWS), [0G](https://docs.0g.ai/) lets you send your dataset to a **decentralized network of GPU providers**. These providers run your training inside a **TEE (Trusted Execution Environment)** — a hardware-level secure enclave that ensures your data and model stay private, even from the provider themselves. The network is [cheaper](https://docs.0g.ai/developer-hub/building-on-0g/compute-network/overview) than traditional cloud providers.
 
 **How it works:**
 
