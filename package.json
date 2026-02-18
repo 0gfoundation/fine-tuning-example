@@ -1,0 +1,33 @@
+{
+  "name": "0g-fine-tuning-example",
+  "version": "1.0.0",
+  "description": "Example project for fine-tuning models on 0G Compute Network",
+  "type": "commonjs",
+  "scripts": {
+    "list-providers": "npx tsx src/index.ts",
+    "upload-dataset": "npx tsx src/upload-dataset.ts",
+    "create-task": "npx tsx src/create-task.ts",
+    "get-task": "npx tsx src/get-task.ts"
+  },
+  "dependencies": {
+    "@0glabs/0g-serving-broker": "^0.7.1",
+    "@0glabs/0g-ts-sdk": "^0.3.3",
+    "dotenv": "^16.3.1",
+    "ethers": "^6.9.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.0"
+  },
+  "keywords": [
+    "0g",
+    "fine-tuning",
+    "ml",
+    "decentralized",
+    "qwen"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "license": "MIT"
+}
