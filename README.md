@@ -30,7 +30,7 @@ Encrypted model returned to you --- only your wallet can decrypt it
 ## Prerequisites
 
 - **Node.js** >= 22.0.0
-- **Ethereum wallet** with A0GI tokens ([testnet faucet](https://faucet.0g.ai)) — see [testnet setup](https://docs.0g.ai/developer-hub/testnet/testnet-overview). You can export your private key from [MetaMask](https://support.metamask.io/managing-my-wallet/secret-recovery-phrase-and-private-keys/how-to-export-an-accounts-private-key/) or any EVM-compatible wallet
+- **Ethereum wallet** with A0GI tokens ([testnet faucet](https://faucet.0g.ai), more via [Discord](https://discord.gg/0glabs)) — see [testnet setup](https://docs.0g.ai/developer-hub/testnet/testnet-overview). You can export your private key from [MetaMask](https://support.metamask.io/managing-my-wallet/secret-recovery-phrase-and-private-keys/how-to-export-an-accounts-private-key/) or any EVM-compatible wallet
 - **Python** >= 3.10 (only needed for running the fine-tuned model locally)
 
 > **Network:** This example runs on the [0G Galileo Testnet](https://docs.0g.ai/developer-hub/testnet/testnet-overview) (Chain ID: 16602). Fine-tuning is [not yet available on mainnet](https://docs.0g.ai/developer-hub/mainnet/mainnet-overview).
@@ -87,11 +87,25 @@ Why two steps? The ledger acts as an escrow — your funds are locked per-provid
 
 ### Step 3: Create fine-tuning task
 
+**Option A — Local dataset (recommended):**
 ```bash
 0g-compute-cli fine-tuning create-task \
   --provider <PROVIDER> \
   --model Qwen2.5-0.5B-Instruct \
   --dataset-path ./dataset/train.jsonl \
+  --config-path ./config/training_config.json
+```
+
+**Option B — Pre-uploaded dataset:**
+```bash
+# Upload first
+0g-compute-cli fine-tuning upload --data-path ./dataset/train.jsonl
+
+# Then create task with the root hash
+0g-compute-cli fine-tuning create-task \
+  --provider <PROVIDER> \
+  --model Qwen2.5-0.5B-Instruct \
+  --dataset <ROOT_HASH> \
   --config-path ./config/training_config.json
 ```
 
@@ -118,7 +132,7 @@ Save the Task ID.
 
 Task progresses through these states:
 ```
-Init → SettingUp → SetUp → Training → Trained → Delivering → Delivered → Finished
+Init → SettingUp → SetUp → Training → Trained → Delivering → Delivered → UserAcknowledged → Finished
 ```
 
 Wait until it reaches **Delivered** before proceeding. With the demo config (`max_steps: 3`), training typically completes in 2-5 minutes. Production jobs with more epochs/data may take 30 minutes to several hours depending on dataset size and model.
@@ -154,6 +168,22 @@ The script loads the base Qwen model from HuggingFace, applies your LoRA adapter
 ```
 Prompt: Review this product: Absolutely wonderful experience from start to finish.
 Response: This is a positive review. The customer had an excellent experience...
+```
+
+Or load the adapter directly in Python:
+
+```python
+from transformers import AutoModelForCausalLM, AutoTokenizer
+from peft import PeftModel
+import torch
+
+base_model = AutoModelForCausalLM.from_pretrained(
+    "Qwen/Qwen2.5-0.5B-Instruct",
+    torch_dtype=torch.bfloat16,
+    device_map="auto",
+)
+model = PeftModel.from_pretrained(base_model, "./models/lora_adapter/output_model")
+tokenizer = AutoTokenizer.from_pretrained("./models/lora_adapter/output_model")
 ```
 
 ## Available Models
@@ -221,8 +251,6 @@ Example: 10,000 tokens, 3 epochs, Qwen2.5-0.5B = `(10k/1M) x 0.5 x 3 + 0.01` = *
 ## Project Structure
 
 ```
-README.md                     # This file
-FINE_TUNING_GUIDE.md          # Detailed reference guide
 config/training_config.json   # Training hyperparameters
 dataset/train.jsonl           # Training data (30 sentiment review examples)
 dataset/test.jsonl            # Test data (10 examples)
@@ -250,11 +278,21 @@ A bash wrapper is included if you prefer not to type full CLI commands:
 ./scripts/finetune.sh decrypt-model <provider> <task_id>
 ```
 
+## Troubleshooting
+
+| Error | Solution |
+|-------|----------|
+| `MinimumDepositRequired` | Run `transfer-fund` with `--service fine-tuning` flag |
+| Provider busy | Queue your task or try another provider |
+| Decryption key error | Wait ~1 minute after acknowledge for on-chain settlement |
+| Model download failed | You have 48 hours from `Delivered` state to download |
+
 ## References
 
 - [0G Documentation](https://docs.0g.ai/)
 - [Compute Network Overview](https://docs.0g.ai/developer-hub/building-on-0g/compute-network/overview)
 - [Fine-Tuning Guide](https://docs.0g.ai/developer-hub/building-on-0g/compute-network/fine-tuning)
-- [Testnet Setup](https://docs.0g.ai/developer-hub/testnet/testnet-overview)
-- [Mainnet Info](https://docs.0g.ai/developer-hub/mainnet/mainnet-overview)
+- [Testnet Setup](https://docs.0g.ai/developer-hub/testnet/testnet-overview) — Chain ID 16602, [Explorer](https://chainscan-galileo.0g.ai)
+- [Mainnet Info](https://docs.0g.ai/developer-hub/mainnet/mainnet-overview) — Chain ID 16661, [Explorer](https://chainscan.0g.ai)
 - [0G Serving Broker SDK](https://www.npmjs.com/package/@0glabs/0g-serving-broker)
+- [GitHub Issues](https://github.com/0glabs/0g-serving-user-broker/issues)
