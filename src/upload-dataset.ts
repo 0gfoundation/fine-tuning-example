@@ -42,20 +42,37 @@ async function main() {
   }
 
   // The root hash is a unique fingerprint of your file on 0G's decentralized storage
-  console.log(`  Merkle Root: ${tree.rootHash()}`);
+  const rootHash = tree.rootHash();
+  console.log(`  Merkle Root: ${rootHash}`);
 
-  const [tx, uploadErr] = await indexer.upload(zgFile, RPC_URL, signer);
+  // skipTx: true tells the SDK to skip the on-chain transaction if the file
+  // already exists on storage (same content = same root hash), avoiding errors
+  // when re-uploading the same dataset.
+  const uploadOpts = {
+    tags: '0x' as const,
+    finalityRequired: true,
+    taskSize: 10,
+    expectedReplica: 1,
+    skipTx: true,
+    fee: BigInt(0),
+  };
+
+  const [tx, uploadErr] = await indexer.upload(zgFile, RPC_URL, signer, uploadOpts);
+
+  await zgFile.close();
 
   if (uploadErr) {
     throw new Error(`Upload error: ${uploadErr}`);
   }
 
-  await zgFile.close();
-
   console.log('\nDataset uploaded successfully!');
   console.log('-'.repeat(60));
-  console.log(`  Root Hash: ${tx.rootHash}`);
-  console.log(`  TX Hash: ${tx.txHash}`);
+  console.log(`  Root Hash: ${tx.rootHash || rootHash}`);
+  if (tx.txHash) {
+    console.log(`  TX Hash: ${tx.txHash}`);
+  } else {
+    console.log('  (file already existed on storage, no new transaction needed)');
+  }
   console.log('-'.repeat(60));
   console.log('\nSave the Root Hash above for task creation!');
 }

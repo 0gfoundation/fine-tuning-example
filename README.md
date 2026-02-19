@@ -195,22 +195,20 @@ tokenizer = AutoTokenizer.from_pretrained("./models/lora_adapter/output_model")
 
 ## Dataset Format
 
-JSONL file with one JSON object per line. Minimum 10 examples. UTF-8 encoding.
+JSONL file with one JSON object per line. Minimum 10 examples. UTF-8 encoding. Three formats are supported:
 
-**Chat messages (recommended):**
 ```json
+// Chat messages (recommended for instruction-tuned models)
 {"messages": [{"role": "user", "content": "Classify this review: Great product!"}, {"role": "assistant", "content": "Positive review."}]}
-```
 
-**Instruction format:**
-```json
+// Instruction format
 {"instruction": "Summarize this text", "input": "Long article here...", "output": "Brief summary."}
-```
 
-**Text completion:**
-```json
+// Text completion
 {"text": "Once upon a time in a land far away..."}
 ```
+
+See the [Dataset Guide](dataset/README.md) for multi-turn examples, system prompts, tips for building your own dataset, and recommended dataset sizes per model.
 
 ## Training Configuration
 
@@ -252,6 +250,7 @@ Example: 10,000 tokens, 3 epochs, Qwen2.5-0.5B = `(10k/1M) x 0.5 x 3 + 0.01` = *
 
 ```
 config/training_config.json   # Training hyperparameters
+dataset/README.md             # Dataset format guide, tips, and size recommendations
 dataset/train.jsonl           # Training data (30 sentiment review examples)
 dataset/test.jsonl            # Test data (10 examples)
 scripts/finetune.sh           # CLI workflow wrapper (convenience script)
