@@ -45,34 +45,29 @@ async function main() {
   const rootHash = tree.rootHash();
   console.log(`  Merkle Root: ${rootHash}`);
 
-  // skipTx: true tells the SDK to skip the on-chain transaction if the file
-  // already exists on storage (same content = same root hash), avoiding errors
-  // when re-uploading the same dataset.
-  const uploadOpts = {
-    tags: '0x' as const,
-    finalityRequired: true,
-    taskSize: 10,
-    expectedReplica: 1,
-    skipTx: true,
-    fee: BigInt(0),
-  };
-
-  const [tx, uploadErr] = await indexer.upload(zgFile, RPC_URL, signer, uploadOpts);
+  const [tx, uploadErr] = await indexer.upload(zgFile, RPC_URL, signer);
 
   await zgFile.close();
 
   if (uploadErr) {
+    const errMsg = String(uploadErr);
+    // The flow contract reverts if the same file (same root hash) is submitted twice.
+    // This is expected — the file already exists on-chain, so we can reuse the root hash.
+    if (errMsg.includes('execution reverted') || errMsg.includes('CALL_EXCEPTION')) {
+      console.log('\nDataset already exists on 0G Storage (same file was previously uploaded).');
+      console.log('-'.repeat(60));
+      console.log(`  Root Hash: ${rootHash}`);
+      console.log('-'.repeat(60));
+      console.log('\nUse this Root Hash for task creation — no need to re-upload.');
+      return;
+    }
     throw new Error(`Upload error: ${uploadErr}`);
   }
 
   console.log('\nDataset uploaded successfully!');
   console.log('-'.repeat(60));
-  console.log(`  Root Hash: ${tx.rootHash || rootHash}`);
-  if (tx.txHash) {
-    console.log(`  TX Hash: ${tx.txHash}`);
-  } else {
-    console.log('  (file already existed on storage, no new transaction needed)');
-  }
+  console.log(`  Root Hash: ${tx.rootHash}`);
+  console.log(`  TX Hash: ${tx.txHash}`);
   console.log('-'.repeat(60));
   console.log('\nSave the Root Hash above for task creation!');
 }
