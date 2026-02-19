@@ -135,7 +135,7 @@ Task progresses through these states:
 Init → SettingUp → SetUp → Training → Trained → Delivering → Delivered → UserAcknowledged → Finished
 ```
 
-Wait until it reaches **Delivered** before proceeding. With the demo config (`max_steps: 3`), training typically completes in 2-5 minutes. Production jobs with more epochs/data may take 30 minutes to several hours depending on dataset size and model.
+Wait until it reaches **Delivered** before proceeding. With the demo config, training takes ~7 minutes. Production jobs with more epochs/data may take 30 minutes to several hours depending on dataset size and model.
 
 ### Step 5: Download and decrypt model
 
@@ -217,24 +217,24 @@ The file `config/training_config.json` controls how training runs:
 ```json
 {
   "neftune_noise_alpha": 5,
-  "num_train_epochs": 1,
+  "num_train_epochs": 3,
   "per_device_train_batch_size": 2,
   "learning_rate": 0.0002,
-  "max_steps": 3
+  "max_steps": 45
 }
 ```
 
 | Parameter | What it does | This repo's value |
 |-----------|-------------|-------------------|
 | `neftune_noise_alpha` | Adds noise during training to improve generalization ([paper](https://arxiv.org/abs/2310.05914)) | 5 |
-| `num_train_epochs` | How many times to loop through the full dataset | 1 |
+| `num_train_epochs` | How many times to loop through the full dataset | 3 |
 | `per_device_train_batch_size` | Samples processed at once per GPU | 2 |
 | `learning_rate` | How fast the model updates weights (higher = faster but less stable) | 0.0002 |
-| `max_steps` | Hard cap on training steps (overrides epochs if reached first) | 3 (demo only) |
+| `max_steps` | Hard cap on training steps (overrides epochs if reached first) | 45 |
 
-> **Note:** `max_steps: 3` is intentionally minimal for a quick test. For real fine-tuning, remove `max_steps` or set it much higher, and increase `num_train_epochs` to 3-5.
+Training takes ~7 minutes with the demo dataset. To do a quick connectivity test, set `max_steps: 3` — results won't be meaningful but you'll verify the workflow works.
 
-Only modify values. Use decimal notation (no scientific notation like `5e-5`).
+> **Tip:** For production fine-tuning, remove `max_steps` entirely and increase `num_train_epochs` to 3-5. Only modify values. Use decimal notation (no scientific notation like `5e-5`).
 
 ## Fee Calculation
 
