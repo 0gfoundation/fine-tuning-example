@@ -3,9 +3,7 @@ dist/
 .env
 models/*.bin
 models/*.zip
-models/lora_model_*
 models/lora_adapter/
-models/decrypted/
 dataset/dataset.zip
 *.log
 package-lock.json
