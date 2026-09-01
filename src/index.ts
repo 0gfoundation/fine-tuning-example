@@ -1,4 +1,4 @@
-import { createZGComputeNetworkBroker } from '@0glabs/0g-serving-broker';
+import { createZGComputeNetworkBroker } from '@0gfoundation/0g-compute-ts-sdk';
 import { Wallet, JsonRpcProvider, formatEther } from 'ethers';
 import dotenv from 'dotenv';
 
@@ -14,7 +14,7 @@ if (!process.env.PRIVATE_KEY) {
 const PRIVATE_KEY = process.env.PRIVATE_KEY;
 
 async function main() {
-  console.log('Connecting to 0G Testnet...');
+  console.log('Connecting to the 0G network...');
   console.log(`  RPC: ${RPC_URL}\n`);
 
   const provider = new JsonRpcProvider(RPC_URL);
@@ -23,7 +23,7 @@ async function main() {
   console.log(`Wallet Address: ${signer.address}\n`);
 
   const balance = await provider.getBalance(signer.address);
-  console.log(`Balance: ${formatEther(balance)} A0GI\n`);
+  console.log(`Balance: ${formatEther(balance)} 0G\n`);
 
   console.log('Creating broker...');
   const broker = await createZGComputeNetworkBroker(signer);
@@ -32,16 +32,17 @@ async function main() {
   console.log('\nAvailable Fine-Tuning Providers:');
   console.log('-'.repeat(60));
 
-  const providers = await broker.fineTuning.listService();
+  const providers = await broker.fineTuning!.listService();
 
   if (providers.length === 0) {
     console.log('  No providers found');
   } else {
     for (const p of providers) {
       console.log(`\n  Provider: ${p.provider}`);
-      console.log(`  Name: ${p.name}`);
       console.log(`  URL: ${p.url}`);
-      console.log(`  Price/Token: ${p.pricePerToken.toString()} neuron`);
+      // pricePerToken is quoted in neuron per byte of dataset (1 0G = 1e18 neuron).
+      console.log(`  Price per byte in dataset: ${formatEther(p.pricePerToken)} 0G`);
+      console.log(`  Models: ${p.models.join(', ') || '(predefined models only)'}`);
       console.log(`  Occupied: ${p.occupied}`);
     }
   }
@@ -50,7 +51,7 @@ async function main() {
   console.log('\n\nAvailable Models:');
   console.log('-'.repeat(60));
 
-  const models = await broker.fineTuning.listModel();
+  const models = await broker.fineTuning!.listModel();
   console.log(JSON.stringify(models, null, 2));
 }
 

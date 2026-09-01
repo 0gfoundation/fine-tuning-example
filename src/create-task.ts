@@ -1,4 +1,4 @@
-import { createZGComputeNetworkBroker } from '@0glabs/0g-serving-broker';
+import { createZGComputeNetworkBroker } from '@0gfoundation/0g-compute-ts-sdk';
 import { Wallet, JsonRpcProvider } from 'ethers';
 import dotenv from 'dotenv';
 import path from 'path';
@@ -31,7 +31,7 @@ const PROVIDER_ADDRESS = process.env.PROVIDER_ADDRESS;
 const DATASET_HASH = process.env.DATASET_HASH;
 
 async function main() {
-  console.log('Connecting to 0G Testnet...\n');
+  console.log('Connecting to the 0G network...\n');
 
   const provider = new JsonRpcProvider(RPC_URL);
   const signer = new Wallet(PRIVATE_KEY, provider);
@@ -46,7 +46,7 @@ async function main() {
   console.log('Creating fine-tuning task...\n');
 
   try {
-    const taskId = await broker.fineTuning.createTask(
+    const taskId = await broker.fineTuning!.createTask(
       PROVIDER_ADDRESS,
       MODEL,
       DATASET_HASH,

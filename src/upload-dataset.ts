@@ -1,4 +1,4 @@
-import { Indexer, ZgFile } from '@0glabs/0g-ts-sdk';
+import { Indexer, ZgFile } from '@0gfoundation/0g-storage-ts-sdk';
 import { Wallet, JsonRpcProvider, formatEther } from 'ethers';
 import dotenv from 'dotenv';
 import path from 'path';
@@ -6,7 +6,9 @@ import path from 'path';
 dotenv.config();
 
 const RPC_URL = process.env.ZG_RPC_URL || 'https://evmrpc-testnet.0g.ai';
-const INDEXER_RPC = 'https://indexer-storage-testnet-turbo.0g.ai';
+// Testnet: https://indexer-storage-testnet-turbo.0g.ai
+// Mainnet: https://indexer-storage-turbo.0g.ai
+const INDEXER_RPC = process.env.ZG_INDEXER_URL || 'https://indexer-storage-testnet-turbo.0g.ai';
 const DATASET_PATH = path.join(__dirname, '../dataset/train.jsonl');
 
 if (!process.env.PRIVATE_KEY) {
@@ -17,7 +19,7 @@ if (!process.env.PRIVATE_KEY) {
 const PRIVATE_KEY = process.env.PRIVATE_KEY;
 
 async function main() {
-  console.log('Connecting to 0G Testnet...');
+  console.log('Connecting to the 0G network...');
   console.log(`  RPC: ${RPC_URL}`);
   console.log(`  Indexer: ${INDEXER_RPC}\n`);
 
@@ -27,7 +29,7 @@ async function main() {
   console.log(`Wallet: ${signer.address}`);
 
   const balance = await provider.getBalance(signer.address);
-  console.log(`Balance: ${formatEther(balance)} A0GI\n`);
+  console.log(`Balance: ${formatEther(balance)} 0G\n`);
 
   const indexer = new Indexer(INDEXER_RPC);
 
@@ -37,7 +39,7 @@ async function main() {
   const zgFile = await ZgFile.fromFilePath(DATASET_PATH);
   const [tree, treeErr] = await zgFile.merkleTree();
 
-  if (treeErr) {
+  if (treeErr || !tree) {
     throw new Error(`Merkle tree error: ${treeErr}`);
   }
 
@@ -64,10 +66,15 @@ async function main() {
     throw new Error(`Upload error: ${uploadErr}`);
   }
 
+  // indexer.upload returns either a single-transaction result or, for large
+  // files split across several submissions, the plural batched form.
+  const uploadedRootHash = 'rootHash' in tx ? tx.rootHash : tx.rootHashes[0];
+  const uploadedTxHash = 'txHash' in tx ? tx.txHash : tx.txHashes[0];
+
   console.log('\nDataset uploaded successfully!');
   console.log('-'.repeat(60));
-  console.log(`  Root Hash: ${tx.rootHash}`);
-  console.log(`  TX Hash: ${tx.txHash}`);
+  console.log(`  Root Hash: ${uploadedRootHash}`);
+  console.log(`  TX Hash: ${uploadedTxHash}`);
   console.log('-'.repeat(60));
   console.log('\nSave the Root Hash above for task creation!');
 }

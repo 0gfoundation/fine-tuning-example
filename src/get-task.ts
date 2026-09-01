@@ -1,4 +1,4 @@
-import { createZGComputeNetworkBroker } from '@0glabs/0g-serving-broker';
+import { createZGComputeNetworkBroker } from '@0gfoundation/0g-compute-ts-sdk';
 import { Wallet, JsonRpcProvider } from 'ethers';
 import dotenv from 'dotenv';
 
@@ -23,7 +23,7 @@ async function main() {
 
   console.log(`Checking task ${TASK_ID}...\n`);
 
-  const task = await broker.fineTuning.getTask(PROVIDER_ADDRESS, TASK_ID);
+  const task = await broker.fineTuning!.getTask(PROVIDER_ADDRESS, TASK_ID);
   console.log('Task Details:');
   console.log(JSON.stringify(task, (key, value) =>
     typeof value === 'bigint' ? value.toString() : value
